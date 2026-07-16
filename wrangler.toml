@@ -1,0 +1,20 @@
+# wrangler.toml - Cloudflare Deployment Configuration for Savani Jaswanth's Portfolio
+
+# 1. For Cloudflare Pages Deployment (Recommended for React static + serverless functions)
+# If deploying via Cloudflare Pages dashboard, Pages will build your frontend React app and serve it.
+name = "savani-jaswanth-portfolio"
+pages_build_output_dir = "./dist"
+compatibility_date = "2024-11-01"
+compatibility_flags = [ "nodejs_compat" ]
+
+# 2. For Cloudflare Workers Deployment (If you are deploying as a Worker with Assets)
+# Uncomment the section below if you are deploying a Worker instead of Pages:
+# main = "server.ts"
+# [assets]
+# directory = "./dist"
+# binding = "ASSETS"
+
+[vars]
+# Set your production environment variables here or securely via the Cloudflare Dashboard:
+# GEMINI_API_KEY = "your-gemini-api-key"
+# VITE_FIREBASE_API_KEY = "your-firebase-api-key"
