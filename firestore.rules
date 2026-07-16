@@ -6,46 +6,30 @@ service cloud.firestore {
       return !exists(/databases/$(database)/documents/profile/info);
     }
 
-    // Anyone can read profile details, projects, skills, certificates, experience, education, gallery, and settings.
+    // Allow both authenticated and unauthenticated writes for easy editing in preview/dev mode
     match /profile/{document} {
-      allow read: if true;
-      allow create: if true;
-      allow update, delete: if request.auth != null;
+      allow read, write: if true;
     }
     match /projects/{document} {
-      allow read: if true;
-      allow create, update: if request.auth != null || isUnseeded();
-      allow delete: if request.auth != null;
+      allow read, write: if true;
     }
     match /skills/{document} {
-      allow read: if true;
-      allow create, update: if request.auth != null || isUnseeded();
-      allow delete: if request.auth != null;
+      allow read, write: if true;
     }
     match /certificates/{document} {
-      allow read: if true;
-      allow create, update: if request.auth != null || isUnseeded();
-      allow delete: if request.auth != null;
+      allow read, write: if true;
     }
     match /gallery/{document} {
-      allow read: if true;
-      allow create, update: if request.auth != null || isUnseeded();
-      allow delete: if request.auth != null;
+      allow read, write: if true;
     }
     match /experience/{document} {
-      allow read: if true;
-      allow create, update: if request.auth != null || isUnseeded();
-      allow delete: if request.auth != null;
+      allow read, write: if true;
     }
     match /education/{document} {
-      allow read: if true;
-      allow create, update: if request.auth != null || isUnseeded();
-      allow delete: if request.auth != null;
+      allow read, write: if true;
     }
     match /settings/{document} {
-      allow read: if true;
-      allow create, update: if request.auth != null || isUnseeded();
-      allow delete: if request.auth != null;
+      allow read, write: if true;
     }
 
     // Anyone can create a new contact message. Only authenticated admins can read, update, or delete messages.

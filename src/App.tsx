@@ -68,34 +68,34 @@ export default function App() {
 
   // Typewriter effect
   useEffect(() => {
-    if (!portfolio) return;
-    const sequence = [
-      `Hi, I'm ${portfolio.hero.name}.`,
-      ...portfolio.hero.roles
-    ];
+    if (!portfolio || !portfolio.hero.roles || portfolio.hero.roles.length === 0) return;
+    const sequence = portfolio.hero.roles;
 
-    const currentPhrase = sequence[seqIndex];
+    const currentPhrase = sequence[seqIndex] || "";
     let timer: number;
 
     if (isDeleting) {
-      timer = window.setTimeout(() => {
-        setTypedText(currentPhrase.substring(0, charIndex - 1));
-        setCharIndex((prev) => prev - 1);
-      }, 35);
+      if (charIndex > 0) {
+        timer = window.setTimeout(() => {
+          setTypedText(currentPhrase.substring(0, charIndex - 1));
+          setCharIndex((prev) => prev - 1);
+        }, 35);
+      } else {
+        setIsDeleting(false);
+        setSeqIndex((prev) => (prev + 1) % sequence.length);
+      }
     } else {
-      timer = window.setTimeout(() => {
-        setTypedText(currentPhrase.substring(0, charIndex + 1));
-        setCharIndex((prev) => prev + 1);
-      }, 75);
-    }
-
-    // Handle typing checkpoints
-    if (!isDeleting && charIndex === currentPhrase.length) {
-      // Pause at full phrase
-      timer = window.setTimeout(() => setIsDeleting(true), 2000);
-    } else if (isDeleting && charIndex === 0) {
-      setIsDeleting(false);
-      setSeqIndex((prev) => (prev + 1) % sequence.length);
+      if (charIndex < currentPhrase.length) {
+        timer = window.setTimeout(() => {
+          setTypedText(currentPhrase.substring(0, charIndex + 1));
+          setCharIndex((prev) => prev + 1);
+        }, 75);
+      } else {
+        // Pause at full phrase, then start deleting
+        timer = window.setTimeout(() => {
+          setIsDeleting(true);
+        }, 2000);
+      }
     }
 
     return () => clearTimeout(timer);
@@ -192,11 +192,11 @@ export default function App() {
       )}
 
       {/* Hero Section */}
-      <section className="min-h-screen flex items-center justify-center pt-24 px-6 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center w-full z-10">
+      <section className="min-h-screen flex items-center justify-center pt-16 md:pt-20 pb-12 px-6 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full z-10">
           
           {/* Hero Left Content */}
-          <div className="lg:col-span-7 space-y-6 text-left">
+          <div className="lg:col-span-7 space-y-5 text-left">
             {/* Status Badge */}
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-white">
               <span className="w-2 h-2 rounded-full bg-green-500 animate-ping" />
@@ -204,16 +204,15 @@ export default function App() {
             </div>
 
             {/* Dynamic Typewriter Name and Roles */}
-            <div className="space-y-2">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight font-display text-white">
-                <span 
-                  className="block text-2xl sm:text-3xl lg:text-4xl font-bold mt-2 font-mono"
-                  style={{ color: accentColor }}
-                >
-                  {typedText}
-                  <span className="animate-pulse">|</span>
-                </span>
+            <div className="space-y-3">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight font-display text-white leading-tight">
+                Hi, I'm <span style={{ color: accentColor }}>{portfolio.hero.name}</span>.
               </h1>
+              <div className="text-lg sm:text-xl lg:text-2xl font-bold font-mono flex items-center text-gray-300 min-h-[36px] flex-wrap">
+                <span className="text-gray-400 mr-2 text-xs sm:text-sm font-normal uppercase tracking-wider">A Specialist in</span>
+                <span style={{ color: accentColor }}>{typedText}</span>
+                <span className="animate-pulse ml-1" style={{ color: accentColor }}>|</span>
+              </div>
             </div>
 
             <p className="text-gray-400 text-sm sm:text-base leading-relaxed max-w-xl font-sans">
