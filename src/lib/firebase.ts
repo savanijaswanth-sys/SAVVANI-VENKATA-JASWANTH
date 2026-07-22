@@ -1,7 +1,10 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, setLogLevel } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
+
+// Suppress Firestore reachability warnings
+setLogLevel('silent');
 
 const metaEnv = (import.meta as any).env || {};
 
