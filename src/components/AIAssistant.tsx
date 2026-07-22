@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import { 
   MessageSquare, X, Send, Sparkles, Trash2, Sun, Moon, 
-  User, CheckCircle, ArrowRight, CornerDownLeft
+  User, CheckCircle, ArrowRight, CornerDownLeft, Mic, MicOff, Volume2, FileText, Calendar
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 interface AIAssistantProps {
   accentColor?: string;
@@ -33,6 +35,61 @@ export default function AIAssistant({ accentColor = "#3b82f6", glassClass = "gla
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const [isRecording, setIsRecording] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  // Web Speech API Init
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        recognitionRef.current = new SpeechRecognition();
+        recognitionRef.current.continuous = false;
+        recognitionRef.current.interimResults = false;
+        // Multilingual support
+        recognitionRef.current.lang = "en-IN"; 
+
+        recognitionRef.current.onresult = (event: any) => {
+          const transcript = event.results[0][0].transcript;
+          setInput(prev => prev ? prev + " " + transcript : transcript);
+          setIsRecording(false);
+        };
+
+        recognitionRef.current.onerror = (event: any) => {
+          console.error("Speech recognition error", event.error);
+          setIsRecording(false);
+        };
+        
+        recognitionRef.current.onend = () => {
+          setIsRecording(false);
+        };
+      }
+    }
+  }, []);
+
+  const toggleRecording = () => {
+    if (isRecording) {
+      recognitionRef.current?.stop();
+      setIsRecording(false);
+    } else {
+      setInput("");
+      recognitionRef.current?.start();
+      setIsRecording(true);
+    }
+  };
+
+  const handleTTS = (text: string) => {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel(); // Stop current playing
+      // basic clean up for markdown formatting
+      const cleanText = text.replace(/[*_#]/g, "").replace(/\[.*?\]\(.*?\)/g, "link provided.");
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.rate = 1.0;
+      utterance.lang = "en-IN"; // English India, fallback handles Telugu reasonably if voice supports
+      window.speechSynthesis.speak(utterance);
+    }
+  };
 
   const suggestedQuestions = [
     "What are his core skills?",
@@ -367,11 +424,53 @@ export default function AIAssistant({ accentColor = "#3b82f6", glassClass = "gla
                             ? "bg-gray-50 border-gray-100 text-gray-700 rounded-tl-none"
                             : "bg-white/5 border-white/5 text-gray-300 rounded-tl-none"
                       }`}>
-                        {renderMessageContent(msg.text)}
+                        <div className="markdown-body space-y-2 prose prose-sm prose-invert max-w-none">
+                          <Markdown 
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              a: ({ node, ...props }) => {
+                                if (props.href === "#download-resume") {
+                                  return (
+                                    <a href="/Resume.pdf" download className="inline-flex items-center gap-1 mt-2 px-3 py-1.5 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-lg no-underline hover:bg-blue-500/30 transition">
+                                      <FileText className="w-3.5 h-3.5" />
+                                      <span>Download Resume</span>
+                                    </a>
+                                  );
+                                }
+                                if (props.href === "#contact-form") {
+                                  return (
+                                    <a href="#contact" onClick={() => setIsOpen(false)} className="inline-flex items-center gap-1 mt-2 px-3 py-1.5 bg-purple-500/20 text-purple-400 border border-purple-500/30 rounded-lg no-underline hover:bg-purple-500/30 transition">
+                                      <Calendar className="w-3.5 h-3.5" />
+                                      <span>Schedule a Meeting</span>
+                                    </a>
+                                  );
+                                }
+                                return <a {...props} className="text-blue-400 hover:underline" target="_blank" rel="noopener noreferrer" />;
+                              },
+                              img: ({ node, ...props }) => (
+                                <img {...props} className="rounded-lg border border-white/10 mt-2 max-w-full" alt={props.alt || "Project screenshot"} />
+                              ),
+                              p: ({ node, ...props }) => <p className="leading-relaxed my-1" {...props} />,
+                              ul: ({ node, ...props }) => <ul className="list-disc pl-4 my-1" {...props} />,
+                              ol: ({ node, ...props }) => <ol className="list-decimal pl-4 my-1" {...props} />,
+                              li: ({ node, ...props }) => <li className="my-0.5" {...props} />,
+                              strong: ({ node, ...props }) => <strong className="font-semibold text-inherit" {...props} />
+                            }}
+                          >
+                            {msg.text}
+                          </Markdown>
+                        </div>
                       </div>
-                      <span className="block text-[8px] text-gray-500 font-mono text-right pl-1">
-                        {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </span>
+                      <div className="flex items-center justify-between pl-1">
+                        <span className="block text-[8px] text-gray-500 font-mono text-right">
+                          {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                        {msg.role === "assistant" && !isLoading && (
+                          <button onClick={() => handleTTS(msg.text)} className="p-1 text-gray-500 hover:text-white transition" title="Read aloud">
+                            <Volume2 className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -431,19 +530,30 @@ export default function AIAssistant({ accentColor = "#3b82f6", glassClass = "gla
                 }}
                 className="flex items-center gap-2"
               >
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask me something about Savani..."
-                  disabled={isLoading}
-                  className={`flex-1 text-xs px-3 py-2 rounded-lg border focus:outline-none transition ${
-                    isLightMode
-                      ? "bg-white border-gray-200 text-gray-800 focus:border-blue-500"
-                      : "bg-[#050505] border-white/10 text-white focus:border-white/20"
-                  }`}
-                />
+                <div className="flex-1 relative flex items-center">
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Ask me something about Savani..."
+                    disabled={isLoading}
+                    className={`w-full text-xs pl-3 pr-8 py-2 rounded-lg border focus:outline-none transition ${
+                      isLightMode
+                        ? "bg-white border-gray-200 text-gray-800 focus:border-blue-500"
+                        : "bg-[#050505] border-white/10 text-white focus:border-white/20"
+                    }`}
+                  />
+                  {typeof window !== "undefined" && ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) && (
+                    <button
+                      type="button"
+                      onClick={toggleRecording}
+                      className={`absolute right-2 p-1 rounded-md transition ${isRecording ? "text-red-500 bg-red-500/10" : "text-gray-400 hover:text-white"}`}
+                    >
+                      {isRecording ? <MicOff className="w-3.5 h-3.5 animate-pulse" /> : <Mic className="w-3.5 h-3.5" />}
+                    </button>
+                  )}
+                </div>
                 <button
                   type="submit"
                   disabled={!input.trim() || isLoading}

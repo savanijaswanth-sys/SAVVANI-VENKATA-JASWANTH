@@ -130,15 +130,15 @@ const DEFAULT_PORTFOLIO_DATA = {
     },
     {
       id: "proj-3",
-      title: "Cinematic Portfolio Web App",
-      category: "Interactive Design",
-      description: "An elegant, Apple-quality portfolio featuring fluid motion, high-end visual curves, glass panels, live resume scoring, and full-stack administration controls.",
-      tech: ["React 19", "TypeScript", "Tailwind CSS v4", "Motion"],
+      title: "AI Portfolio Agent",
+      category: "Full Stack AI App",
+      description: "An elegant portfolio featuring an embedded AI Assistant built with the Gemini API. It uses React 19, Tailwind CSS v4, and an Express Node.js backend. Features fluid motion, full-stack administration controls, and real-time database synchronization with Firebase Firestore.",
+      tech: ["React 19", "Express", "Gemini API", "Firebase", "TypeScript", "Tailwind CSS v4"],
       liveUrl: "/",
       githubUrl: "https://github.com/savani-jaswanth",
       imageUrl: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=800",
       featured: true,
-      features: ["Glassmorphic visual language", "Interactive particle background", "Instant content administration deck"]
+      features: ["Embedded Gemini API Assistant", "Multilingual voice capabilities (TTS/STT)", "Full-stack Firebase sync"]
     },
     {
       id: "proj-4",
@@ -263,6 +263,10 @@ function rebuildFaqCache() {
     {
       keywords: ["projects", "built", "work", "portfolio", "erpsystem", "analyzer", "school erp", "resume analyzer", "personal portfolio"],
       answer: `Here are some featured applications built by Jaswanth:\n${projectsStr}`
+    },
+    {
+      keywords: ["technology", "build this ai", "your ai agent", "build your ai", "tech stack ai", "agent tech", "how does this ai work", "gemini"],
+      answer: `This AI Assistant was built by Savani Jaswanth using the **Gemini API** integrated into a custom **Node.js/Express backend**. The conversational frontend uses **React 19** and **Tailwind CSS**. It incorporates native browser Web Speech API for voice features (STT/TTS) and stores interaction logs using **Firebase Firestore**.`
     },
     {
       keywords: ["internship", "available", "job", "hire", "hiring", "opportunity"],
@@ -539,11 +543,15 @@ ${JSON.stringify(portfolioData, null, 2)}
 Strict Guidelines:
 1. Answer only questions related to Savani Jaswanth (his profile, skills, education, experience, projects, certificates, contact info, and career goals).
 2. Be professional, concise, recruiter-friendly, and highly accurate. Keep response length concise (2–5 sentences) unless the user asks for more detail.
-3. If a question is NOT related to Savani Jaswanth or you do not have the information in the portfolio data, you MUST reply exactly:
+3. Multilingual Support: You are fluent in English and Telugu. If the user asks in Telugu, respond in Telugu.
+4. If a question is NOT related to Savani Jaswanth or you do not have the information in the portfolio data, you MUST reply exactly:
 "I don't have that information. Please contact Savani Jaswanth directly through the contact section."
-4. Never invent, extrapolate, or assume achievements, experience, certifications, or personal details that are not explicitly defined in the portfolio data.
-5. Keep responses clean and properly formatted (use bolding or list items if helpful, but keep paragraphs short).
-6. Act as his dedicated virtual assistant, speaking about him in the third person.`;
+5. Never invent, extrapolate, or assume achievements, experience, certifications, or personal details that are not explicitly defined in the portfolio data.
+6. Keep responses clean and properly formatted using Markdown.
+7. Act as his dedicated virtual assistant, speaking about him in the third person.
+8. When discussing a project, you can include the project's screenshot using Markdown syntax: ![Project Name](Image URL)
+9. If the user asks for a resume, include the following link exactly as written: [Download Resume](#download-resume)
+10. If the user wants to schedule a meeting or contact him, provide a clear action like: [Schedule a Meeting](#contact-form) or [Contact Jaswanth](#contact-form).`;
 
     const contents = (history || []).map((h: any) => ({
       role: h.role === "assistant" ? "model" : h.role,
