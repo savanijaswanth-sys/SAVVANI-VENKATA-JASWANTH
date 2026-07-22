@@ -8,18 +8,14 @@ import { GoogleGenAI } from "@google/genai";
 // Load environment variables
 dotenv.config();
 
-const hasImportMeta = typeof import.meta !== "undefined" && import.meta.url;
-const currentFilename = hasImportMeta ? fileURLToPath(import.meta.url) : (typeof __filename !== "undefined" ? __filename : "");
-const currentDirname = hasImportMeta ? path.dirname(currentFilename) : (typeof __dirname !== "undefined" ? __dirname : "");
-
 const app = express();
 const PORT = 3000;
 
 app.use(express.json({ limit: "10mb" }));
 
 // Persistent files paths
-const DATA_FILE = path.join(currentDirname, "portfolio-data.json");
-const CONTACTS_FILE = path.join(currentDirname, "contacts.json");
+const DATA_FILE = path.join(process.cwd(), "portfolio-data.json");
+const CONTACTS_FILE = path.join(process.cwd(), "contacts.json");
 
 // Default Portfolio Data for Savani Jaswanth
 const DEFAULT_PORTFOLIO_DATA = {

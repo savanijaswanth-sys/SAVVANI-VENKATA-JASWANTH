@@ -635,6 +635,10 @@ export default function AdminDashboard({ portfolio, onClose, onUpdate, accentCol
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (file) {
+                              if (file.size > 700 * 1024) {
+                                alert("File is too large for database storage. Please use a file smaller than 700KB, or paste an external URL instead.");
+                                return;
+                              }
                               const reader = new FileReader();
                               reader.onloadend = () => {
                                 if (typeof reader.result === "string") {
@@ -649,7 +653,7 @@ export default function AdminDashboard({ portfolio, onClose, onUpdate, accentCol
                           }}
                         />
                       </label>
-                      <p className="text-[9px] text-gray-500 font-mono">Supports PNG, JPG, WEBP (Max 2MB)</p>
+                      <p className="text-[9px] text-gray-500 font-mono">Supports PNG, JPG, WEBP (Max 700KB)</p>
                     </div>
                   </div>
                 </div>
@@ -669,6 +673,10 @@ export default function AdminDashboard({ portfolio, onClose, onUpdate, accentCol
                             onChange={(e) => {
                               const file = e.target.files?.[0];
                               if (file) {
+                                if (file.size > 700 * 1024) {
+                                  alert("File is too large for database storage. Please use a file smaller than 700KB, or paste an external Google Drive link instead.");
+                                  return;
+                                }
                                 const reader = new FileReader();
                                 reader.onloadend = () => {
                                   if (typeof reader.result === "string") {
@@ -683,7 +691,7 @@ export default function AdminDashboard({ portfolio, onClose, onUpdate, accentCol
                             }}
                           />
                         </label>
-                        <p className="text-[9px] text-gray-500 font-mono">Supports PDF, DOC, DOCX</p>
+                        <p className="text-[9px] text-gray-500 font-mono">Supports PDF, DOC, DOCX (Max 700KB)</p>
                       </div>
                       {tempPortfolio.hero.resumeUrl && tempPortfolio.hero.resumeUrl.startsWith("data:") && (
                         <div className="text-[10px] font-mono text-green-400 bg-green-400/10 px-2 py-1 rounded border border-green-500/20">

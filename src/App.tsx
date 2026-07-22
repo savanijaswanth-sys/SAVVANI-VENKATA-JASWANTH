@@ -3,7 +3,7 @@ import {
   ArrowRight, Download, Eye, ExternalLink, Github, Linkedin, 
   Mail, MessageSquare, MapPin, Play, Pause, ChevronDown, 
   Cpu, FileText, Settings, Award, Terminal, CheckCircle2, Send, 
-  Sparkles, Check, Menu, X, Code, Phone, Compass
+  Sparkles, Check, Menu, X, Code, Phone, Compass, ArrowUp
 } from "lucide-react";
 import ParticleBackground from "./components/ParticleBackground";
 import AdminDashboard from "./components/AdminDashboard";
@@ -33,6 +33,30 @@ export default function App() {
 
   // Mobile menu
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  
+  // Project Filtering
+  const [projectFilter, setProjectFilter] = useState("All");
+
+  // Scroll tracking
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const totalScroll = document.documentElement.scrollTop;
+      const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scroll = `${(totalScroll / windowHeight) * 100}`;
+      setScrollProgress(Number(scroll));
+      setShowBackToTop(totalScroll > 400);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   // Load portfolio settings from Firebase Real-time Subscription with seeding
   useEffect(() => {
@@ -143,6 +167,9 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen text-gray-200 selection:bg-blue-500/20 select-text font-sans">
+      {/* Scroll Progress Indicator */}
+      <div className="fixed top-0 left-0 h-1 z-50 transition-all duration-150 ease-out" style={{ width: `${scrollProgress}%`, backgroundColor: accentColor, boxShadow: `0 0 10px ${accentColor}` }} />
+
       {/* Immersive Particle Canvas */}
       <ParticleBackground accentColor={accentColor} />
 
@@ -192,7 +219,7 @@ export default function App() {
       )}
 
       {/* Hero Section */}
-      <section className="min-h-screen flex items-center justify-center pt-16 md:pt-20 pb-12 px-6 relative overflow-hidden">
+      <section className="flex flex-col pt-32 pb-10 px-6 relative overflow-hidden">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full z-10">
           
           {/* Hero Left Content */}
@@ -288,16 +315,10 @@ export default function App() {
           </div>
 
         </div>
-
-        {/* Scroll helper */}
-        <div className="absolute bottom-6 inset-x-0 flex flex-col items-center justify-center text-gray-500 text-[10px] font-mono animate-bounce pointer-events-none">
-          <span>SCROLL TO DISCOVER</span>
-          <ChevronDown className="w-4 h-4 mt-1" />
-        </div>
       </section>
 
       {/* About & Learning timeline */}
-      <section id="about" className="py-20 px-6 max-w-7xl mx-auto">
+      <section id="about" className="pt-10 pb-20 px-6 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           
           {/* Biography details */}
@@ -357,9 +378,10 @@ export default function App() {
         </div>
       </section>
 
+
       {/* Projects Section */}
       <section id="projects" className="py-20 px-6 max-w-7xl mx-auto border-t border-white/5">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div className="text-left">
             <span className="text-xs font-mono tracking-wider uppercase" style={{ color: accentColor }}>Portfolio Showcase</span>
             <h2 className="text-3xl font-bold font-display text-white tracking-tight mt-1">Industrial Grade Creations</h2>
@@ -379,9 +401,28 @@ export default function App() {
           </a>
         </div>
 
+        {/* Filters */}
+        <div className="flex flex-wrap items-center gap-2 mb-10">
+          {["All", ...Array.from(new Set(portfolio.projects.map(p => p.category)))].map(cat => (
+            <button
+              key={cat}
+              onClick={() => setProjectFilter(cat)}
+              className={`px-4 py-1.5 rounded-full text-xs font-mono transition-all ${
+                projectFilter === cat 
+                  ? "bg-white text-black font-semibold shadow-md" 
+                  : "bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/5"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
         {/* Projects Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {portfolio.projects.map((proj) => (
+          {portfolio.projects
+            .filter(proj => projectFilter === "All" || proj.category === projectFilter)
+            .map((proj) => (
             <div key={proj.id} className="group glass-panel-medium rounded-2xl overflow-hidden border border-white/5 hover:border-white/10 transition-all duration-300 flex flex-col h-full shadow-lg hover:shadow-2xl">
               
               {/* Cover Image Frame */}
@@ -389,6 +430,7 @@ export default function App() {
                 <img 
                   src={proj.imageUrl || undefined} 
                   alt={proj.title} 
+                  loading="lazy"
                   className="w-full h-full object-cover opacity-75 group-hover:scale-103 transition-transform duration-500"
                 />
                 
@@ -666,6 +708,18 @@ export default function App() {
 
       {/* AI Personal Assistant Launcher & Popup */}
       <AIAssistant accentColor={accentColor} glassClass={glassClass} />
+
+      {/* Back to Top Button */}
+      <button
+        onClick={scrollToTop}
+        className={`fixed bottom-6 left-6 z-40 p-3 rounded-full border border-white/10 shadow-lg backdrop-blur-md transition-all duration-300 ${
+          showBackToTop ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10 pointer-events-none"
+        }`}
+        style={{ backgroundColor: `${accentColor}1A`, color: accentColor }}
+        aria-label="Back to Top"
+      >
+        <ArrowUp className="w-5 h-5" />
+      </button>
     </div>
   );
 }
