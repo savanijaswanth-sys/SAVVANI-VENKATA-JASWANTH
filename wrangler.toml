@@ -2,7 +2,7 @@
 
 # 1. For Cloudflare Pages Deployment (Recommended for React static + serverless functions)
 # If deploying via Cloudflare Pages dashboard, Pages will build your frontend React app and serve it.
-name = "savani-jaswanth-portfolio"
+name = "jaswanth"
 compatibility_date = "2024-11-01"
 compatibility_flags = [ "nodejs_compat" ]
 
