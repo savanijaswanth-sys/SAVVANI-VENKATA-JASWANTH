@@ -17,3 +17,7 @@ directory = "./dist"
 # Set your production environment variables here or securely via the Cloudflare Dashboard:
 # GEMINI_API_KEY = "your-gemini-api-key"
 # VITE_FIREBASE_API_KEY = "your-firebase-api-key"
+
+routes = [
+  { pattern = "jaswanth.qd.je", custom_domain = true }
+]
